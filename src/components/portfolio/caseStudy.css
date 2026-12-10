@@ -1,0 +1,18 @@
+.case { max-width: 62rem; padding-top: clamp(5rem, 11vw, 8rem); padding-bottom: 5rem; }
+.case_back { color: var(--accent-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 0.25em; }
+.case_intro { margin: 1.5rem 0 2rem; }
+.case_category { color: var(--muted); font-weight: 600; margin-bottom: 0.4rem; }
+.case_intro h1 { font: 600 clamp(2.1rem, 6vw, 4rem)/1.07 var(--font-display); }
+.case_intro h1:focus { outline: none; }
+.case_summary { max-width: 44rem; font-size: 1.13rem; margin-top: 0.9rem; }
+.case_links { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.15rem; }
+.case_story { max-width: 48rem; display: grid; gap: 1.6rem; }
+.case_story h2 { font: 600 1.34rem/1.2 var(--font-display); margin-bottom: 0.48rem; }
+.case_story p { font-size: 1.05rem; }
+.case_metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; }
+.case_metrics div, .case_example { padding: 1rem 1.2rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.case_metrics div { display: flex; flex-direction: column-reverse; }
+.case_metrics dt { color: var(--muted); }
+.case_metrics dd { color: var(--accent-ink); font: 700 clamp(1.5rem, 5vw, 2.35rem)/1.15 var(--font-display); margin: 0 0 0.3rem; }
+.case_example p + p { margin-top: 0.4rem; }
+@media (max-width: 390px) { .case_metrics div { padding-inline: 0.85rem; } }

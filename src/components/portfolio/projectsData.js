@@ -15,7 +15,16 @@ import Work12 from "../../assets/dunkin-dashboard.svg"; // Dunkin Store Dashboar
 
 const Menu = [
   {
+    id: 15,
+    slug: "toolbox-faq",
+    image: Work10,
+    title: "Toolbox FAQ and Foreman",
+    category: "AI & ML",
+    description: "A role-aware help center and assistant for a suite of tools used by trades businesses.",
+  },
+  {
     id: 14,
+    slug: "goose-call-intelligence",
     image: Work5,
     title: "Goose AI Call Intelligence",
     category: "AI & ML",
@@ -25,6 +34,7 @@ const Menu = [
   },
   {
     id: 13,
+    slug: "dunkin-dashboard",
     image: Work12,
     title: "Dunkin' Store Dashboard",
     category: "Front-End",
@@ -35,6 +45,7 @@ const Menu = [
   },
   {
     id: 11,
+    slug: "ai-quote-generator",
     image: Work10,
     title: "AI Quote Generator",
     category: "AI & ML",
@@ -45,6 +56,7 @@ const Menu = [
   },
   {
     id: 12,
+    slug: "mortgage-eligibility-analyzer",
     image: Work11,
     title: "Mortgage Eligibility Analyzer",
     category: "AI & ML",
@@ -55,15 +67,17 @@ const Menu = [
   },
   {
     id: 10,
+    slug: "field-to-invoice",
     image: "https://www.svgrepo.com/show/395618/mic.svg",
     title: "Field-to-Invoice AI Extractor",
     category: "AI & ML",
-    link: "https://github.com/abhyaung/field-to-invoice-mvp.git",
+    link: "https://github.com/abhyaung/field-to-invoice-mvp",
     description:
       "Architected a decoupled microservice using FastAPI and local open-weight LLMs (Ollama) to parse unstructured field dictation into deterministic, strictly typed JSON arrays for automated invoicing.",
   },
   {
     id: 1,
+    slug: "threat-identifier",
     image: Work1,
     title: "Threat Identifier (BERT NLP)",
     category: "AI & ML",
@@ -73,6 +87,7 @@ const Menu = [
   },
   {
     id: 2,
+    slug: "local-rag-engine",
     image: Work3,
     title: "Local RAG Inference Engine",
     category: "AI & ML",
@@ -82,6 +97,7 @@ const Menu = [
   },
   {
     id: 3,
+    slug: "rideease",
     image: Work2,
     title: "RideEase - Carpooling Platform",
     category: "Full-Stack",
@@ -91,6 +107,7 @@ const Menu = [
   },
   {
     id: 4,
+    slug: "moveeasy",
     image: Work4,
     title: "MoveEasy",
     category: "Full-Stack",
@@ -101,6 +118,7 @@ const Menu = [
   },
   {
     id: 5,
+    slug: "sales-data-analyzer",
     image: Work5,
     title: "Sales Data Analyzer",
     category: "Backend",
@@ -110,6 +128,7 @@ const Menu = [
   },
   {
     id: 6,
+    slug: "core-banking-api",
     image: Work6,
     title: "Core Banking API",
     category: "Backend",
@@ -119,6 +138,7 @@ const Menu = [
   },
   {
     id: 7,
+    slug: "swastha-sanchar",
     image: Work8,
     title: "Swastha Sanchar",
     category: "Android",
@@ -128,6 +148,7 @@ const Menu = [
   },
   {
     id: 8,
+    slug: "react-task-manager",
     image: Work7,
     title: "React Task Manager",
     category: "Front-End",
@@ -138,12 +159,13 @@ const Menu = [
   },
   {
     id: 9,
+    slug: "calculator",
     image: Work9,
-    title: "React Calculator",
-    category: "Front-End",
+    title: "Java Calculator",
+    category: "Backend",
     link: "https://github.com/abhyaung/Calculator",
     description:
-      "Developed a modern web-based calculator demonstrating component-based architecture, complex React state management, and algorithmic input parsing.",
+      "A Java and Maven calculator project with application and test source trees.",
   },
 ];
 

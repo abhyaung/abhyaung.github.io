@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import './portfolio.css';
 import Menu from './projectsData';
+import { additionalStudies, caseStudyHref } from './caseStudies';
 import Reveal from '../shared/Reveal';
-import { Arrow } from '../shared/Icons';
 
 const categories = ['All', 'AI & ML', 'Full-Stack', 'Backend', 'Front-End', 'Android'];
 
@@ -51,11 +51,9 @@ const Portfolio = () => {
                 className="work_card"
               >
                 <a
-                  href={p.demo || p.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={caseStudyHref(p.slug)}
                   className={`work_thumb work_thumb--${tone[p.category] || 'ai'}`}
-                  aria-label={`${p.title}: open ${p.demo ? 'live site' : 'source code'}`}
+                  aria-label={`${p.title}: read case study`}
                 >
                   <img src={p.image} alt="" loading="lazy" />
                 </a>
@@ -66,11 +64,12 @@ const Portfolio = () => {
                   </div>
                   <p className="work_desc">{p.description}</p>
                   <p className="work_links">
+                    <a href={caseStudyHref(p.slug)}>Case Study</a>
                     {p.demo && (
-                      <a href={p.demo} target="_blank" rel="noopener noreferrer">Live demo <Arrow /></a>
+                      <a href={p.demo} target="_blank" rel="noopener noreferrer">Live demo</a>
                     )}
                     {p.link && (
-                      <a href={p.link} target="_blank" rel="noopener noreferrer">Source <Arrow /></a>
+                      <a href={p.link} target="_blank" rel="noopener noreferrer">Source</a>
                     )}
                   </p>
                 </div>
@@ -78,6 +77,19 @@ const Portfolio = () => {
             ))}
           </AnimatePresence>
         </motion.div>
+        {active === 'All' && (
+          <section className="work_archive" aria-labelledby="work-archive-title">
+            <h3 id="work-archive-title">More from GitHub</h3>
+            <ul>
+              {additionalStudies.map((study) => (
+                <li key={study.slug}>
+                  <a href={caseStudyHref(study.slug)}>{study.title}</a>
+                  <p>{study.description}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
     </section>
   );
