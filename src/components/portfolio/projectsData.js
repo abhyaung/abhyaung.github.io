@@ -40,7 +40,7 @@ const Menu = [
     category: "AI & ML",
     demo: "https://www.heygoose.app/",
     description:
-      "Own engineering delivery for a production AI sales-coaching platform that turns field-call audio into transcripts, LLM-scored coaching and operational follow-ups. Work spans real-time services, Redis and BullMQ workers, Deepgram and ElevenLabs voice pipelines, PostgreSQL, multi-tenant authorization, and native Android/iOS capture.",
+      "Build features for a production AI sales-coaching platform that turns field-call audio into transcripts, LLM-scored coaching and operational follow-ups. Work spans real-time services, Redis and BullMQ workers, Deepgram and ElevenLabs voice pipelines, PostgreSQL, multi-tenant authorization, and native Android/iOS capture.",
   },
   {
     id: 13,

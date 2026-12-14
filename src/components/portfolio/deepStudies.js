@@ -9,7 +9,7 @@ const deepStudies = {
       ['−0.75 s', 'Median wait from end of speech to first audio'],
     ],
     context: [
-      'Goose is an AI coaching app for field technicians and sales reps, and most of them use it from a van. I own two of its voice features. Hey Goose lets a rep ask questions hands-free, and Practice lets a rep rehearse a customer conversation against an AI persona that talks back.',
+      'Goose is an AI coaching app for field technicians and sales reps, and most of them use it from a van. I built two of its voice features. Hey Goose lets a rep ask questions hands-free, and Practice lets a rep rehearse a customer conversation against an AI persona that talks back.',
       'Both had to work on iPhone and Android inside the app’s web view, with no paid speech SDK, and in a vehicle, where engine noise, Bluetooth and car audio are the normal case.',
     ],
     problem: 'A driver can’t look at the phone. The assistant had to wake on a phrase, be interruptible by voice, ignore road noise, and answer quickly, all without new native builds or a licence fee.',

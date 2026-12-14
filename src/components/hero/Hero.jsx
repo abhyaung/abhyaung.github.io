@@ -8,7 +8,7 @@ const EMAIL = 'abhyaung@gmail.com';
 
 const phrases = [
   'I build production AI applications on distributed backend systems.',
-  'I own Goose, an AI call-intelligence product for field technicians.',
+  'I build voice AI and LLM features for Goose, an AI coaching product for field technicians.',
   'My stack spans Java, Kafka, Kubernetes, LLM pipelines and real-time services.',
   'I also build local RAG systems, agent workflows and applied NLP projects.',
 ];
@@ -31,7 +31,7 @@ const Hero = () => {
       <div className="hero_inner container">
         <div className="hero_copy">
           <h1 className="hero_name">Hey there, I’m Abhyaung Havale.</h1>
-          <p className="hero_meta">Software Engineer &middot; Distributed Systems &middot; Applied AI</p>
+          <p className="hero_meta">AI Engineer &middot; Applied AI &middot; Distributed Systems</p>
 
           <p className="hero_line">
             <Typewriter phrases={phrases} />

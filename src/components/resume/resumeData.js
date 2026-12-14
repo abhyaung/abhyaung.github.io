@@ -3,10 +3,11 @@ const experience = [
   {
     id: 'bbtt',
     year: 'Jun 2026 – now',
-    title: 'Software Developer',
+    title: 'AI Engineer (Developer)',
     org: 'Built By The Trades · Remote, USA',
     desc: [
-      'Own engineering delivery for Goose, a production AI call-intelligence platform combining LLM scoring, speech pipelines, real-time services and native mobile capture.',
+      'Build AI and voice features for Goose, a production AI call-intelligence platform combining LLM scoring, speech pipelines, real-time services and native mobile capture.',
+      'Built hands-free voice AI (wake word, a road-noise-proof interrupt gate, sentence streaming that cut the median reply wait by 0.75 s) and role-scoped AI help retrieval across 8 products (correct source 41/60 → 55/60 on a labeled eval).',
       'Ship multi-tenant SaaS across Next.js, TypeScript, PostgreSQL, Redis, BullMQ and Socket.IO, including RBAC, OAuth integrations and production release gates.',
       'Built the iOS background-recording integration in Swift and delivered voice capture into asynchronous transcription and analysis workflows.',
     ],
@@ -18,6 +19,7 @@ const experience = [
     org: 'Insight Nova Solutions, on a Northern Trust engagement · USA',
     desc: [
       'Engineered portfolio and trade-processing microservices with Java 21, Spring Boot and Spring Cloud.',
+      'Built Python transaction-monitoring pipelines that enriched each transaction with the payer’s history and spending pattern before scoring it through an internal fraud-model API, flagging unusual activity for review.',
       'Delivered Kafka and SQS event workflows, concurrent batch processing, Redis performance improvements, and OAuth2/JWT security on AWS EKS.',
     ],
   },
@@ -46,7 +48,7 @@ const education = [
   },
   {
     id: 'sppu',
-    year: 'Jul 2019 – Dec 2022',
+    year: '2019 – 2022',
     title: 'B.Sc. Computer Science',
     org: 'Savitribai Phule Pune University · Pune, India',
     desc: ['Data structures, algorithms, software engineering and database systems. CGPA 7.9.'],

@@ -5,8 +5,8 @@ import Grad from '../../assets/me-image-2.jpg';
 import { Github } from '../shared/Icons';
 
 const facts = [
-  ['Currently', 'Software Developer, Built By The Trades (since June 2026)'],
-  ['Owns', 'Goose, a production AI call-intelligence platform'],
+  ['Currently', 'AI Engineer (Developer), Built By The Trades (since June 2026)'],
+  ['Builds', 'Voice AI and LLM features for Goose, a production AI coaching platform'],
   ['Education', 'M.S. Computer Science, Pace University, 2025'],
   ['Based in', 'Jersey City, New Jersey. Fully remote.'],
 ];
@@ -40,18 +40,18 @@ const About = () => (
       <div className="about_right">
         <Reveal>
           <p className="about_text about_text--lead">
-            I’m a software developer at <strong>Built By The Trades</strong>, a product company building software for
+            I’m an AI engineer at <strong>Built By The Trades</strong>, a product company building software for
             home-services businesses: HVAC, plumbing, roofing, garage doors, electrical.
           </p>
           <p className="about_text">
-            I own Goose, our production AI sales-coaching and call-intelligence product. I ship the systems around its
+            I build AI features for Goose, our production AI sales-coaching and call-intelligence product. I ship the systems around its
             LLM scoring, speech-to-text, conversational voice experience, asynchronous analysis workers and mobile call
             capture, while also working across ServiceDash and TradeGames. The work spans product architecture, secure
             multi-tenant data, native mobile integrations, release gates and production operations.
           </p>
           <p className="about_text">
-            Before this I spent a year on trade-processing microservices for Northern Trust through Insight Nova
-            Solutions, and two and a half years at Persistent Systems in Pune on a digital lending and payments
+            Before this I spent a year at Insight Nova Solutions on a Northern Trust engagement, building trade-processing
+            microservices and Python transaction-monitoring pipelines for fraud review, and two and a half years at Persistent Systems in Pune on a digital lending and payments
             platform. I finished an M.S. in Computer Science at Pace University in 2025; the capstone work was on
             local LLM inference and retrieval-augmented generation. I am most useful where AI applications meet
             distributed systems: clear APIs, durable queues, careful data models, observable failures and safe rollouts.
