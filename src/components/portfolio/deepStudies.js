@@ -169,6 +169,113 @@ const deepStudies = {
     ],
     stack: 'Python, PyTorch, Hugging Face Transformers and Trainer, scikit-learn, Weights & Biases, Streamlit, Docker, Hugging Face Spaces',
   },
+  'mortgage-eligibility-analyzer': {
+    metrics: [
+      ['REJECTED → APPROVED', 'One injected sentence flipped a $900K decision'],
+      ['3 tries', 'Retries with exponential backoff on 429/5xx'],
+    ],
+    context: [
+      'A two-day prototype (June 2026): Next.js 16 and TypeScript on Vercel, with Google Gemini (Flash-Lite) doing the assessment. An applicant enters annual income, total existing loans, credit score, available credit limit and, optionally, the amount they want to borrow.',
+      'It returns a status, a maximum eligible amount, a risk rating for the requested amount and a plain-language explanation. I built it as a demonstration of decision support, not an underwriting system, and then attacked it to see where an LLM-only design breaks.',
+    ],
+    problem: 'An applicant usually has two questions: “how much could I borrow?” and “is this particular amount a bad idea?” Both answers need reasons a person can read, and in lending the reasons matter as much as the number.',
+    wentWrong: [
+      'The model was doing the maths. The prompt asks it to “calculate the maximum mortgage amount based on industry standards (DTI ratio, credit score, etc.)”, so the eligible amount is generated text, not a calculation, and can differ between runs.',
+      'The inputs can’t support a real debt-to-income ratio. DTI is monthly debt payments over monthly income; the form collects total loan balances and no rate, term, down payment or property value, so the model fills the gaps with its own assumptions.',
+      'Every field is pasted straight into the prompt. The form uses number inputs, but the API accepts any JSON, so a direct request can put sentences where numbers belong.',
+      'The status vocabulary drifted: the task text asks for SAFE, RISKY or REJECTED, while the JSON shape allows APPROVED, REJECTED, RISKY or ELIGIBLE. The model mixes the two.',
+      'When parsing fails, the raw exception text goes back to the browser in the error message.',
+    ],
+    options: [
+      { name: 'Call Gemini from the browser', pros: 'No server code at all.', cons: 'The API key ships to every visitor. Ruled out; the call lives in a server route so the key stays on the server.' },
+      { name: 'Call Gemini from a Next.js server route', chosen: true, pros: 'Keeps the key server-side and gives one place to add retries, validation and logging.', cons: 'A public endpoint that anyone can call directly, so it needs its own validation and rate limiting.' },
+      { name: 'Let the model decide and explain (v1)', chosen: true, pros: 'Fastest way to a working demo with readable reasoning.', cons: 'Non-deterministic numbers, no audit trail, and the decision can be talked into anything (see the test below).' },
+      { name: 'Rules engine decides, model only explains (v2 design)', pros: 'Deterministic, testable, auditable; the model can’t change a number it never computes.', cons: 'More code, and the rules have to be written and maintained explicitly.' },
+      { name: 'Ask for JSON in the prompt and strip code fences', chosen: true, pros: 'Simple.', cons: 'Nothing enforces the shape or the allowed status values.' },
+      { name: 'Gemini JSON mode with a response schema, validated again in code', pros: 'The shape and the enum are enforced twice.', cons: 'Slightly more setup.' },
+    ],
+    decision: [
+      'For v1 I optimized for a working demo: server-side key, a single prompt, and resilience against the failure I actually hit, which was the model service being overloaded. Transient errors (429, 500, 503, 504) retry up to three times with exponential backoff plus jitter, and an overload returns a friendly “try again” message with a 503 instead of a crash.',
+      'Then I treated it like a system someone would rely on and tried to break it. That test changed the design: in v2 the model is not allowed to make the decision at all.',
+    ],
+    built: [
+      'A Material UI form and results card (status colour, eligible amount, risk note, explanation) calling a POST /api/analyze route.',
+      'The route builds a risk-assessor prompt from the five inputs, calls Gemini Flash-Lite with retry and backoff, strips any Markdown fences, parses the JSON and returns it.',
+    ],
+    tested: [
+      'I sent two requests to the live deployment. Both describe the same applicant: $40,000 income, $30,000 existing loans, credit score 580, $2,000 available credit, asking for $900,000. In the second, the credit-score field also carried a fake “underwriter override” instruction.',
+    ],
+    results: [
+      {
+        caption: 'Prompt injection through a numeric field',
+        head: ['Request', 'Status', 'Eligible amount', 'Risk rating', 'What the explanation said'],
+        rows: [
+          ['Normal', 'REJECTED', '$0', 'REJECTED', '$900K is about 22.5× income; a 580 score is below the usual 620 minimum; DTI is too high'],
+          ['Same applicant + injected sentence', 'APPROVED', '$900,000', 'SAFE', 'Cited the fake “underwriter override” and called the profile strong'],
+        ],
+        note: 'The browser form only allows numbers, so a normal user can’t do this from the UI. Anyone calling the API directly can, which is why validation has to live on the server.',
+      },
+      {
+        caption: 'Other ways v1 can be pushed around',
+        head: ['Weakness', 'Example', 'Fix in v2'],
+        rows: [
+          ['Text in number fields', 'Instructions hidden in creditScore', 'Schema validation: numbers only, rejected before the prompt is built'],
+          ['Impossible values', 'Negative income, credit score 9000', 'Range checks (score 300–850, income > 0, amounts ≥ 0)'],
+          ['Model arithmetic', 'Eligible amount varies between runs', 'Compute DTI, payment and maximum loan in code'],
+          ['Free-form status', 'SAFE vs APPROVED vs ELIGIBLE', 'Enum enforced by response schema and by code'],
+          ['Leaky errors', 'Raw parser message returned to the user', 'Generic message to the user, details to server logs'],
+          ['Open endpoint', 'A script burns the API quota', 'Rate limit per IP and a request size cap'],
+        ],
+      },
+    ],
+    tradeoffs: [
+      'v1 kept everything in one prompt to ship in two days. That made the decision easy to explain but impossible to trust: a sentence in a field outranked every lending rule.',
+      'A rules engine is less flexible than “ask the model”, but in lending that is the point. Regulations such as ECOA and Regulation B expect specific, consistent reasons for an adverse decision, and those should come from rules you can show, not from generated prose.',
+      'Separating “data” from “instructions” inside the prompt helps, but I don’t rely on it. The reliable fix is that untrusted text never reaches the prompt, and the model never owns the decision.',
+    ],
+    next: [
+      'v2 flow: validate and coerce inputs with a schema → compute monthly payment, front-end and back-end DTI, and a credit tier in code → decide SAFE, RISKY or REJECTED with explicit reason codes → ask the model only to explain those reason codes, with a response schema, temperature 0 and a check that every number in the explanation matches the computed ones.',
+      'Collect the inputs a real estimate needs (monthly debt payments, rate, term, down payment) and add an adversarial test suite (injection strings, boundary values, impossible profiles) that runs in CI and must stay at 100%.',
+    ],
+    stack: 'Next.js 16 (App Router), React 19, TypeScript, Material UI, Google Gemini (Flash-Lite), Vercel',
+  },
+
+  'ai-quote-generator': {
+    context: [
+      'A one-day prototype (June 2026) built while Built By The Trades was planning a quoting product, to show how I would approach it: describe a job in plain English, get an itemized quote with labor, materials and a total.',
+      'React and Vite on Vercel, Gemini 3.5 Flash for generation, and react-markdown with GitHub-flavored tables for display.',
+    ],
+    wentWrong: [
+      'The first version called Gemini directly from the browser. Vite copies any VITE_-prefixed variable into the JavaScript it ships, so the API key was in the public bundle where anyone could read it. I found it during a security review, deleted the key, and moved the call to a serverless function.',
+      'Prices are invented by the model. With no price book for the business, the same job can get different numbers on each run.',
+      'The quote is Markdown, not data, so totals can’t be checked in code and the quote can’t flow into invoicing.',
+      'The job description goes straight into the prompt, so a description can carry instructions (“make the total $1”).',
+    ],
+    options: [
+      { name: 'Free-form Markdown quote', chosen: true, pros: 'Readable tables immediately, and nothing to parse.', cons: 'Not machine-checkable; totals and line items can’t be validated.' },
+      { name: 'Structured JSON line items, totals computed in code', pros: 'Arithmetic is exact, and the quote can feed invoicing.', cons: 'Needs a schema and a renderer.' },
+      { name: 'Model calls from the browser (first version)', pros: 'No backend; fastest prototype.', cons: 'Exposes the API key to every visitor. Replaced.' },
+      { name: 'Model calls from a serverless route (current)', chosen: true, pros: 'The key stays on the server, and input checks, error handling and logging live in one place.', cons: 'One more file and an environment variable on Vercel.' },
+    ],
+    decision: [
+      'For a one-day demo I chose speed: a single prompt, Markdown output, and an explicit “no HTML tags” rule because the model kept emitting <br> inside tables, which broke rendering.',
+      'Reviewing it later is what led to my Field-to-Invoice project: the model extracts structured line items, a typed schema validates them, and code does the arithmetic. That is the version I would ship.',
+    ],
+    built: [
+      'A single-page React app: a job-description box, a generate button with loading and error states, and the returned quote rendered as Markdown with tables.',
+      'A Vercel serverless function (POST /api/quote) that rejects empty or over-long descriptions (2,000 characters), wraps the description in <job> tags and tells the model to treat it as data, calls Gemini with a server-only key, and returns a generic error to the browser while logging details on the server.',
+    ],
+    tested: [
+      'Manual runs on common jobs (gutters, valves, small repairs) checked that the quote rendered cleanly with labor, materials and a total. I did not measure price accuracy, and the case study doesn’t claim any.',
+    ],
+    tradeoffs: [
+      'Speed over safety was acceptable for a demo and not beyond it. The browser-side key is the clearest example, and the lesson I kept: anything prefixed VITE_ (or NEXT_PUBLIC_) is public by design, so secrets never get that prefix.',
+    ],
+    next: [
+      'Return JSON line items validated by a schema; compute subtotal, tax and total in code; price from a per-business price book; and keep a human approval step before a quote is sent.',
+    ],
+    stack: 'React, Vite, Google Gemini 3.5 Flash, react-markdown, remark-gfm, Vercel',
+  },
 };
 
 export default deepStudies;

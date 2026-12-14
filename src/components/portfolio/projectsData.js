@@ -62,7 +62,7 @@ const Menu = [
     link: "https://github.com/abhyaung/AI_Quote_generator",
     demo: "https://ai-quote-generator-sigma.vercel.app/",
     description:
-      "Built an AI-powered quoting tool for trades businesses that turns a free-text job description into a professional cost estimate in seconds. Deployed on Vercel with an LLM API backing the generation.",
+      "One-day prototype that turns a plain-English job description into an itemized quote with Gemini. The case study covers why I moved the model call server-side after finding the key in the browser bundle, and why the version I would ship computes totals in code.",
   },
   {
     id: 12,
@@ -73,7 +73,7 @@ const Menu = [
     link: "https://github.com/abhyaung/Mortgage_request_application_analyzer",
     demo: "https://mortgage-request-application-analyz.vercel.app",
     description:
-      "Built an AI-powered mortgage eligibility checker with Next.js and Google Gemini. Users enter a financial profile and receive an instant maximum-eligibility assessment plus a risk rating for any requested loan amount.",
+      "Next.js and Gemini prototype that estimates maximum mortgage eligibility and rates a requested amount. I red-teamed it: one injected sentence flipped a $900K REJECTED into APPROVED. The case study explains why, and a v2 design where code decides and the model only explains.",
   },
   {
     id: 10,
