@@ -14,12 +14,12 @@ const facts = [
 const credentials = [
   {
     label: 'AWS Certified Cloud Practitioner',
-    href: 'https://cp.certmetrics.com/amazon/en/public/verify/credential/6a887880bc9a490c8d44d8a1926b19d0',
+    href: 'https://cp.certmetrics.com/amazon/en/public/verify/credential/SWZGVR3CSBBEQ1WG',
     img: 'https://images.credly.com/size/680x680/images/00634f82-b07f-4bbd-a6bb-53de397fc3a6/image.png',
   },
   {
     label: 'AWS Certified Solutions Architect, Associate',
-    href: 'https://cp.certmetrics.com/amazon/en/public/verify/credential/SWZGVR3CSBBEQ1WG',
+    href: 'https://cp.certmetrics.com/amazon/en/public/verify/credential/6a887880bc9a490c8d44d8a1926b19d0',
     img: 'https://images.credly.com/size/680x680/images/0e284c3f-5164-4b21-8660-0d84737941bc/image.png',
   },
 ];

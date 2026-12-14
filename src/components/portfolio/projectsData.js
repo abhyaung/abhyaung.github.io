@@ -23,6 +23,16 @@ const Menu = [
     description: "A role-aware help center and assistant for a suite of tools used by trades businesses.",
   },
   {
+    id: 16,
+    slug: "hey-goose-voice",
+    image: Work5,
+    title: "Hey Goose: Hands-Free Voice AI for Drivers",
+    category: "AI & ML",
+    demo: "https://www.heygoose.app/",
+    description:
+      "Wake word, voice interruption and low-latency spoken replies for technicians on the road, built without a paid speech SDK or a new app-store release. False cut-offs under road noise went from 8/8 to 0/5, and the median wait to first audio fell by 0.75 s.",
+  },
+  {
     id: 14,
     slug: "goose-call-intelligence",
     image: Work5,
@@ -83,7 +93,7 @@ const Menu = [
     category: "AI & ML",
     link: "https://github.com/abhyaung/Threat-Detecting-AI-Model",
     description:
-      "Fine‑tuned BERT sequence classifier to detect threats, insults, and hate speech in online discourse. Achieved 89.5% accuracy and an 89.2% F1‑score, deployed with a containerized Streamlit frontend.",
+      "Solo project: fine-tuned bert-base-uncased to flag toxic and threatening comments. F1 0.79 (precision 0.83, recall 0.75) on a held-out dev set, with the checkpoint chosen by validation loss. Live as a Docker and Streamlit demo on Hugging Face Spaces.",
   },
   {
     id: 2,

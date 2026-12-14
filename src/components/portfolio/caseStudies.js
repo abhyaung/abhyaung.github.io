@@ -1,4 +1,5 @@
 import projects from './projectsData';
+import deepStudies from './deepStudies';
 
 const stories = {
   'toolbox-faq': {
@@ -164,7 +165,7 @@ export const additionalStudies = githubStudies.map(({ repository, ...study }) =>
 }));
 
 export const allStudies = [
-  ...projects.map((project) => ({ ...project, ...stories[project.slug] })),
+  ...projects.map((project) => ({ ...project, ...stories[project.slug], ...deepStudies[project.slug] })),
   ...additionalStudies,
 ];
 

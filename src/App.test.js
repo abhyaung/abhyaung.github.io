@@ -36,7 +36,7 @@ test('all portfolio and GitHub study links open complete pages and return to wor
   const routes = [...new Set(
     Array.from(work.querySelectorAll('a[href^="#/projects/"]'), (link) => link.hash),
   )];
-  expect(routes).toHaveLength(21);
+  expect(routes).toHaveLength(22);
   for (const route of routes) {
     act(() => {
       window.history.replaceState(null, '', `/${route}`);
@@ -44,7 +44,7 @@ test('all portfolio and GitHub study links open complete pages and return to wor
     });
     expect(screen.queryByRole('heading', { name: 'Case study not found' })).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'The problem' }).nextElementSibling.textContent).not.toBe('');
-    expect(screen.getByRole('heading', { name: 'Why this approach' }).nextElementSibling.textContent).not.toBe('');
+    expect(screen.getByRole('heading', { name: /^(Why this approach|How I decided)$/ }).nextElementSibling.textContent).not.toBe('');
     expect(screen.getByRole('heading', { name: 'How I tested it' }).nextElementSibling.textContent).not.toBe('');
   }
   act(() => {
