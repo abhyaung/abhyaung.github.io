@@ -49,7 +49,7 @@ const stories = {
     problem: 'Text moderation needs to distinguish genuinely threatening or abusive language from ordinary phrases containing similar words.',
     decision: 'I fine-tuned BERT for text classification and packaged the model in a small app so the benchmark could be supplemented with examples of what it gets wrong.',
     built: 'The public project includes the training material, a containerized Streamlit interface, and a hosted model demo.',
-    tested: 'The repository reports 89.5% accuracy and 89.2% F1. It also documents false negatives on implicit insults and false positives when figurative wording sounds violent. Those examples help explain the limits of the aggregate score.',
+    tested: 'On 600 held-out comments the kept checkpoint scored F1 0.79 (precision 0.83, recall 0.75). The repository also documents false negatives on implicit insults and false positives when figurative wording sounds violent.',
     next: 'Report per-class precision and recall and compare errors on a separate set of context-dependent examples.',
     evidence: [['Model demo', 'https://huggingface.co/spaces/CPU2516/threat-detecting-ai']],
   },
