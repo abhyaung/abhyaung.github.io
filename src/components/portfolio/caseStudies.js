@@ -1,5 +1,6 @@
 import projects from './projectsData';
 import deepStudies from './deepStudies';
+import deepStudiesMore from './deepStudiesMore';
 
 const stories = {
   'toolbox-faq': {
@@ -55,8 +56,8 @@ const stories = {
   },
   'local-rag-engine': {
     problem: 'Document question answering needs relevant context, and personal documents can be unsuitable for uploading to a hosted service.',
-    decision: 'I used a local vector store and inference model, and separated request intake from inference with an asynchronous queue.',
-    built: 'FastAPI handles requests, ChromaDB retrieves local context, Ollama runs Llama 3, and Streamlit provides the client.',
+    decision: 'I used a local vector store and a local inference model.',
+    built: 'FastAPI handles requests, ChromaDB retrieves local context, Ollama runs Llama 3.2, and Streamlit provides the client.',
     tested: 'The repository documents the flow and shows the interface in use. Its screenshots are qualitative evidence. Retrieval accuracy, latency, and concurrency would need separate benchmarks.',
   },
   rideease: {
@@ -86,8 +87,8 @@ const stories = {
   'swastha-sanchar': {
     problem: 'Wellness habits, community updates, and local events can be difficult to follow when they live in separate experiences.',
     decision: 'I used a native Android interface with managed identity and data services so the prototype could concentrate on profiles, social activity, and events.',
-    built: 'The Kotlin project uses Jetpack Compose and Firebase. It includes a feed, goals and progress, event discovery, and notifications.',
-    tested: 'The repository includes an APK and screenshots. These illustrate the built experience. Sign-in recovery, permission boundaries, and notification behavior across Android versions would need additional device checks.',
+    built: 'The Kotlin project uses Jetpack Compose with navigation; the feed, events and notifications are designed but not yet built.',
+    tested: 'The repository includes a debug APK. These illustrate the built experience. Sign-in recovery, permission boundaries, and notification behavior across Android versions would need additional device checks.',
   },
   'react-task-manager': {
     problem: 'A small task list still needs coherent behavior when users add, complete, or remove entries, including when the input is blank.',
@@ -161,11 +162,11 @@ const githubStudies = [
 ];
 
 export const additionalStudies = githubStudies.map(({ repository, ...study }) => ({
-  ...study, link: `https://github.com/abhyaung/${repository}`,
+  ...study, ...deepStudiesMore[study.slug], link: `https://github.com/abhyaung/${repository}`,
 }));
 
 export const allStudies = [
-  ...projects.map((project) => ({ ...project, ...stories[project.slug], ...deepStudies[project.slug] })),
+  ...projects.map((project) => ({ ...project, ...stories[project.slug], ...deepStudies[project.slug], ...deepStudiesMore[project.slug] })),
   ...additionalStudies,
 ];
 

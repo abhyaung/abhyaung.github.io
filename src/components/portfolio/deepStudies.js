@@ -342,6 +342,72 @@ const deepStudies = {
     ],
     stack: 'Python, FastAPI, Pydantic, HTTPX, Ollama (Gemma), faster-whisper, React 19, TypeScript, Vite, Tailwind CSS, pytest, ruff, GitHub Actions',
   },
+  'goose-call-intelligence': {
+    metrics: [
+      ['99.9%', 'Audio throughput over 522 s hidden, zero dropouts'],
+      ['67.7 min', 'iOS recording with the screen locked, length matched wall clock'],
+    ],
+    context: [
+      'Goose is an AI coaching product for home-services businesses. Its live co-pilot listens to a customer call, transcribes it in real time with Deepgram and runs an LLM coaching loop that flags moments like a price objection while the rep is still on the line. That pipeline already existed. The open question was how to get the customer’s side of the call into it.',
+      'Our customers run their phones inside their CRMs, and Goose targets nine of them. Making a telephony API the main path would have meant asking them to replace their phone system, which is a business migration, not an integration.',
+    ],
+    problem: 'Get both sides of a live sales call into the real-time pipeline within seconds, without changing the customer’s phone setup, and keep it working when the rep switches apps or locks the screen.',
+    wentWrong: [
+      'The direction changed three times in four days. First telephony was ruled out in favor of a native wrapper; then an OS-level desktop agent was adopted one morning and overturned the same afternoon once the installer, code signing and per-OS release cost were weighed.',
+      'Browser audio is fragile in the background. The older ScriptProcessor path gets throttled in hidden tabs, so the capture had to rely on an AudioWorklet and prove it attached every time.',
+      'Testing the end-to-end flow surfaced existing bugs: a complete live transcript could be thrown away, a “Saving…” state never resolved, and navigating inside the app destroyed the session. I fixed those three. A fourth (the mic not released on unmount) I tried to fix in one line, saw it break session start, and reverted rather than ship it.',
+      'An independent review of my branches found three more issues: cancelling the pre-flight still started a mic-only call, and the browser Back button could start a new session under a running recorder. I fixed both. The third, wording that overstated how much of the call was recorded, is still open.',
+      'In a usability run, a colleague shared the wrong tab and the banner still said audio was being heard, because it checked that an audio track existed, not that sound was arriving.',
+    ],
+    options: [
+      { name: 'Telephony API as the main path', pros: 'Clean, separate audio for each party.', cons: 'Customers would have to move their phone system; per-minute cost. Kept only as a fallback for physical handsets.' },
+      { name: 'Native desktop agent (tray app or full app)', pros: 'Captures any system audio.', cons: 'Installer, code signing, a build per OS and a third release train; estimated weeks of work. Deferred, not cancelled.' },
+      { name: 'Browser tab capture mixed with the mic', chosen: true, pros: 'No installer, works next to any CRM, and mixing the dialer tab with the mic into one 16 kHz mono stream needed no backend change.', cons: 'Depends on the user picking the right tab, Chrome behavior, and audio that keeps flowing in the background.' },
+      { name: 'Add an open-source capture library as a dependency', pros: 'Faster start.', cons: 'Licensing and maintenance; the team re-implemented the approach in-house instead.' },
+      { name: 'Progressive web app recording on phones', pros: 'One codebase.', cons: 'Measured: Android Chrome stops after about 55–60 s with the screen locked, and iOS suspends the mic immediately. Ruled out; phones need native recording.' },
+    ],
+    decision: [
+      'Browser capture became the primary path because it was the only option that fits every CRM without asking the customer to change anything, with telephony as a fallback and users choosing their setup with a toggle. On mobile I chose native recording after measuring that web recording dies in the background.',
+    ],
+    built: [
+      'Dialer-tab capture as a second audio lane, mixed with the microphone into one 16 kHz mono stream feeding the existing Deepgram and coaching pipeline, plus background throughput measurement and two end-to-end regression tests (two-lane mixing and the live-transcript fallback).',
+      'On iOS I took over a proof-of-concept background recorder: registered the plugin, ported the permission and upload paths to Swift, and validated it on a physical iPhone.',
+    ],
+    tested: [
+      'Throughput was measured against the fixed 32,000 bytes per second the stream should produce, with the tab hidden behind other windows and the screen locked, in Chrome on macOS. End to end, with the rep silent, the customer’s words were transcribed, Live Guidance flagged “price objection with competitive comparison”, and the call stage moved to handling objections.',
+    ],
+    results: [
+      {
+        caption: 'Browser capture while hidden',
+        head: ['Run', 'Hidden for', 'Throughput'],
+        rows: [
+          ['Microphone only (control)', '430 s', '99.6%'],
+          ['Tab capture', '211 s', '99.7%'],
+          ['Tab capture through a background tab, a fullscreen app and a screen lock', '522 s', '99.9%, zero dropouts'],
+          ['Window share (all system audio)', '385 s', '99.9%'],
+        ],
+        note: 'Only 3 of 524 seconds dropped below 90%, the worst at second 2 while the audio graph attached. Throughput proves audio kept flowing, not that it was intelligible; one browser and one machine; Safari untested.',
+      },
+      {
+        caption: 'Native iOS recording',
+        head: ['Check', 'Result'],
+        rows: [
+          ['Screen locked', '67.7 minutes recorded; audio length matched the wall clock (4065.21 s vs 4065 s)'],
+          ['Size headroom', 'About 47 kbps, leaving roughly 145 minutes under the 50 MB upload cap'],
+        ],
+        note: 'Upload and phone-call interruption were not proven in that run.',
+      },
+    ],
+    tradeoffs: [
+      'The saved recording keeps only the rep’s microphone. Recording the customer is a two-party-consent question, so it stays a legal decision and a launch gate, not an engineering default.',
+      'One mixed mono stream was the fastest path but loses speaker separation; true two-channel transcription needs the pipeline moved to two channels.',
+      'The “audio is being heard” banner checks for a track, not for sound. A level check is the honest fix.',
+    ],
+    next: [
+      'Split recordings per call using the phone system’s call events, measure intelligibility rather than just throughput, test Safari, and move to two-channel transcription for clean speaker separation.',
+    ],
+    stack: 'TypeScript, Next.js, Web Audio (AudioWorklet), getDisplayMedia, Socket.IO, Deepgram nova-3 streaming, Claude, Swift, Capacitor, Playwright',
+  },
 };
 
 export default deepStudies;

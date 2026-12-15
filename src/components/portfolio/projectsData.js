@@ -103,7 +103,7 @@ const Menu = [
     category: "AI & ML",
     link: "https://github.com/abhyaung/local-rag-inference-engine",
     description:
-      "Engineered a completely local AI chat system utilizing Llama-3 and FastAPI. Implemented Retrieval-Augmented Generation (RAG) for secure, offline document querying and high-speed semantic search.",
+      "Fully local document Q&A: FastAPI, ChromaDB vector search with overlapping chunks, and Llama 3.2 through Ollama, so private documents never leave the machine.",
   },
   {
     id: 3,
@@ -154,7 +154,7 @@ const Menu = [
     category: "Android",
     link: "https://github.com/abhyaung/Swastha-Sanchar",
     description:
-      "Developed a holistic wellness Android application designed to foster community-based physical and mental wellness. Features native UI/UX design and goal-tracking systems.",
+      "Design-stage Android app for community wellness activities: proposal, Figma wireframes, and a Jetpack Compose sign-in screen with navigation. The other screens are placeholders.",
   },
   {
     id: 8,
@@ -165,7 +165,7 @@ const Menu = [
     link: "https://github.com/abhyaung/To-Do-List",
     demo: "https://abhyaung.github.io/To-Do-List/",
     description:
-      "Built a responsive, feature-rich task management UI using React and Tailwind CSS. Implemented advanced state management and local storage persistence for a seamless user experience.",
+      "Small React, Vite and Tailwind to-do app with immutable state updates and an empty-input guard, deployed to GitHub Pages. Tasks are kept in memory.",
   },
   {
     id: 9,
