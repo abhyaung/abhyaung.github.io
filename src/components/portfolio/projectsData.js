@@ -83,7 +83,7 @@ const Menu = [
     category: "AI & ML",
     link: "https://github.com/abhyaung/field-to-invoice-mvp",
     description:
-      "Architected a decoupled microservice using FastAPI and local open-weight LLMs (Ollama) to parse unstructured field dictation into deterministic, strictly typed JSON arrays for automated invoicing.",
+      "Privacy-first FastAPI service that turns spoken or typed job notes into a schema-validated invoice using a local model and local Whisper, with no cloud APIs. The case study covers ten design options I weighed, the bugs I hit (including numbers merging across chat turns), and the CI test suite.",
   },
   {
     id: 1,

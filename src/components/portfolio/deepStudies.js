@@ -259,7 +259,7 @@ const deepStudies = {
     ],
     decision: [
       'For a one-day demo I chose speed: a single prompt, Markdown output, and an explicit “no HTML tags” rule because the model kept emitting <br> inside tables, which broke rendering.',
-      'Reviewing it later is what led to my Field-to-Invoice project: the model extracts structured line items, a typed schema validates them, and code does the arithmetic. That is the version I would ship.',
+      'My Field-to-Invoice project takes the other route: the model extracts structured line items and a typed schema validates them before anything downstream uses them. That direction, plus totals recomputed in code, is the version I would ship.',
     ],
     built: [
       'A single-page React app: a job-description box, a generate button with loading and error states, and the returned quote rendered as Markdown with tables.',
@@ -275,6 +275,72 @@ const deepStudies = {
       'Return JSON line items validated by a schema; compute subtotal, tax and total in code; price from a per-business price book; and keep a human approval step before a quote is sent.',
     ],
     stack: 'React, Vite, Google Gemini 3.5 Flash, react-markdown, remark-gfm, Vercel',
+  },
+  'field-to-invoice': {
+    metrics: [
+      ['100% local', 'Language model and speech-to-text, no cloud APIs'],
+      ['6 tests', 'Run offline in CI on every push, model stubbed'],
+    ],
+    context: [
+      'Field technicians finish a job and describe it the way people talk: “replaced a copper valve, 45 in parts, two hours at 120.” Invoicing and billing systems need typed line items and totals. The gap is usually filled by someone retyping notes at the end of the day.',
+      'I built a 48-hour MVP in May 2026, then extended it in June with CI, tests, a web app, voice input and a conversational mode. Two constraints shaped every choice: the notes contain customer addresses and money, so nothing should leave the machine, and the output has to be safe for another system to consume without a person checking the JSON.',
+    ],
+    problem: 'Turn messy spoken or typed job notes into an invoice another service can trust: valid structure every time, a clear failure when the model gets it wrong, and no customer data sent to a third party.',
+    wentWrong: [
+      'Language models don’t reliably return clean JSON. Some replies wrapped it in prose or dropped required fields, so “ask nicely for JSON” was not enough. I added Ollama’s JSON mode and made a Pydantic schema the gate: anything that doesn’t validate is rejected, never passed downstream.',
+      'When the local model server wasn’t running, the API failed with confusing errors. I added explicit handling so a connection problem returns a clear 503 (“model server unavailable”) instead of a generic crash.',
+      'In conversational mode, the live invoice preview merged numbers across turns. Concatenating only the user’s messages turned “60” (one answer) and “100” (the next) into “60100”. I fixed it by sending the extractor a role-labeled transcript, one line per turn, so it sees the question each number answers.',
+      'Early in a conversation there isn’t enough information for an invoice, and the preview errored on every turn. Extraction in chat is now best-effort: the reply always comes back, and the preview is simply empty until the invoice is complete.',
+      'Loading the speech model slowed every startup, even when nobody used voice. Whisper now loads lazily on the first transcription.',
+    ],
+    options: [
+      { name: 'Cloud LLM API (OpenAI, Gemini)', pros: 'Stronger models, no local hardware.', cons: 'Customer addresses and prices leave the device, every request costs money, and there are keys to manage and protect.' },
+      { name: 'Local open-weight model through Ollama', chosen: true, pros: 'Private by default, zero per-request cost, works offline, no keys at all.', cons: 'Smaller model, so validation has to compensate; needs a capable machine.' },
+      { name: 'Free-form model reply, parsed afterwards', pros: 'Simple prompt.', cons: 'Fragile: one stray sentence breaks parsing.' },
+      { name: 'JSON mode + low temperature (0.1) + Pydantic validation', chosen: true, pros: 'Shape is enforced at generation and again at the API boundary, and outputs are close to repeatable.', cons: 'Validation checks structure, not whether the arithmetic is right (see trade-offs).' },
+      { name: 'One model call that both chats and extracts', pros: 'Half the calls.', cons: 'A friendly conversational reply and a strict JSON extraction pull the prompt in opposite directions.' },
+      { name: 'Two calls per chat turn: a natural reply (temperature 0.3) and a strict extraction (0.1)', chosen: true, pros: 'Each prompt does one job well; the user gets natural follow-up questions and a live preview.', cons: 'Two local model calls per turn.' },
+      { name: 'Cloud speech-to-text', pros: 'Higher accuracy on noisy audio.', cons: 'Audio of customer jobs leaves the device.' },
+      { name: 'Local faster-whisper (base model, int8 on CPU)', chosen: true, pros: 'Speech never leaves the machine and runs without a GPU.', cons: 'Less accurate than larger Whisper models on noisy field audio.' },
+      { name: 'Server-side chat sessions', pros: 'Smaller requests.', cons: 'State to store, expire and secure.' },
+      { name: 'Stateless chat: the client sends the full message history each turn', chosen: true, pros: 'The API stays a pure function of its input, easy to scale, test and replay.', cons: 'Requests grow with the conversation.' },
+    ],
+    decision: [
+      'I treated the model as an unreliable component inside a reliable system. It is allowed to propose an invoice; it is not allowed to deliver one. JSON mode narrows what it can say, low temperature makes it repeatable, and the Pydantic schema is the gatekeeper at the boundary. If validation fails, the API fails loudly with a 500 rather than passing on something half-right.',
+      'Privacy decided the infrastructure. Local inference costs model quality, so the system leans on structure (schema, separate prompts, labeled transcripts) instead of a bigger model.',
+    ],
+    built: [
+      'A stateless FastAPI service with three endpoints: POST /api/extract (free text → validated Invoice), POST /api/chat (full message history → a natural reply plus a best-effort invoice preview), and POST /api/transcribe (audio upload → text, locally).',
+      'A typed Invoice model (parts with costs, labor hours, parts total, labor total, grand total) mirrored in TypeScript so the web client and the API share one contract.',
+      'Two interchangeable clients: a React 19 and TypeScript web app with a microphone button, chat panel and live invoice preview, and a TypeScript command-line client.',
+    ],
+    tested: [
+      'Six automated tests run offline: the model server and Whisper are stubbed, so CI needs no GPU and no downloads. GitHub Actions runs the ruff linter and pytest on every push and pull request. A screen recording shows the full flow end to end on real local models.',
+    ],
+    results: [
+      {
+        caption: 'What the test suite proves',
+        head: ['Test', 'Guarantee'],
+        rows: [
+          ['Valid model output', 'A correct extraction is returned as a typed invoice (e.g. a $45 part plus 2 hours of labor gives a $285 total)'],
+          ['Malformed model output', 'Missing fields are rejected with an error instead of reaching downstream systems'],
+          ['Chat with enough information', 'The reply and the invoice preview come back together'],
+          ['Chat without enough information', 'The reply still comes back and the preview is empty, not an error'],
+          ['Empty chat', 'Rejected with a 400 before any model call'],
+          ['Voice', 'An uploaded clip is transcribed and returned as text'],
+        ],
+      },
+    ],
+    tradeoffs: [
+      'Pydantic proves the invoice has the right shape, not that the numbers add up. Totals are still computed by the model at low temperature; the next version recomputes them in code and rejects any mismatch.',
+      'I chose a smaller local model over a stronger cloud model for privacy, and compensated with structure rather than scale.',
+      'Two model calls per chat turn doubles local compute, accepted because a conversational prompt and a strict extraction prompt work better apart than combined.',
+    ],
+    next: [
+      'Build a labeled evaluation set of messy field notes (“a buck twenty an hour”, several parts, missing rate, tax, corrections mid-sentence) and measure field-level accuracy, wrong or missing amounts, and validation failure rate, comparing local models of different sizes against a cloud baseline.',
+      'Recompute every total in code, add labor rate and tax to the schema, and publish the event to a message queue so billing and inventory can consume it asynchronously.',
+    ],
+    stack: 'Python, FastAPI, Pydantic, HTTPX, Ollama (Gemma), faster-whisper, React 19, TypeScript, Vite, Tailwind CSS, pytest, ruff, GitHub Actions',
   },
 };
 
