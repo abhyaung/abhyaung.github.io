@@ -1,7 +1,7 @@
 {
   "files": {
     "main.css": "/static/css/main.87c5b5f6.css",
-    "main.js": "/static/js/main.e8342d78.js",
+    "main.js": "/static/js/main.582eede0.js",
     "static/media/me-image-2.jpg": "/static/media/me-image-2.7bbd9e23c913f3e56242.jpg",
     "static/media/todo-list.png": "/static/media/todo-list.1709724550a48aa95e46.png",
     "static/media/hero-cutout.webp": "/static/media/hero-cutout.b9765f86c9cfbfc9f631.webp",
@@ -18,10 +18,10 @@
     "index.html": "/index.html",
     "static/media/banking-api.svg": "/static/media/banking-api.315e34515c5a864315ddb6231f6bc05f.svg",
     "main.87c5b5f6.css.map": "/static/css/main.87c5b5f6.css.map",
-    "main.e8342d78.js.map": "/static/js/main.e8342d78.js.map"
+    "main.582eede0.js.map": "/static/js/main.582eede0.js.map"
   },
   "entrypoints": [
     "static/css/main.87c5b5f6.css",
-    "static/js/main.e8342d78.js"
+    "static/js/main.582eede0.js"
   ]
 }
