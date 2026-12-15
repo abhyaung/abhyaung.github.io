@@ -280,6 +280,7 @@ const deepStudies = {
     metrics: [
       ['100% local', 'Language model and speech-to-text, no cloud APIs'],
       ['6 tests', 'Run offline in CI on every push, model stubbed'],
+      ['36% → 64%', 'Invoices fully correct on 30 labeled field notes, after moving the math into code'],
     ],
     context: [
       'Field technicians finish a job and describe it the way people talk: “replaced a copper valve, 45 in parts, two hours at 120.” Invoicing and billing systems need typed line items and totals. The gap is usually filled by someone retyping notes at the end of the day.',
@@ -292,6 +293,7 @@ const deepStudies = {
       'In conversational mode, the live invoice preview merged numbers across turns. Concatenating only the user’s messages turned “60” (one answer) and “100” (the next) into “60100”. I fixed it by sending the extractor a role-labeled transcript, one line per turn, so it sees the question each number answers.',
       'Early in a conversation there isn’t enough information for an invoice, and the preview errored on every turn. Extraction in chat is now best-effort: the reply always comes back, and the preview is simply empty until the invoice is complete.',
       'Loading the speech model slowed every startup, even when nobody used voice. Whisper now loads lazily on the first transcription.',
+      'The unit tests passed, but they only proved the shape. When I measured accuracy on 30 labeled notes, the shipped model got every field right on only 36% of them. JSON was valid 30 out of 30 times; the failures were arithmetic and reading. “90 minutes” became 90 hours ($9,000 of labor), “4 outlets at $22 each” became one $22 line because the schema had no quantity, overtime was billed at the normal rate, and the grand total often disagreed with the model’s own line items. Every model also obeyed an instruction hidden in a note to set the total to $5.',
     ],
     options: [
       { name: 'Cloud LLM API (OpenAI, Gemini)', pros: 'Stronger models, no local hardware.', cons: 'Customer addresses and prices leave the device, every request costs money, and there are keys to manage and protect.' },
@@ -315,6 +317,7 @@ const deepStudies = {
       'Two interchangeable clients: a React 19 and TypeScript web app with a microphone button, chat panel and live invoice preview, and a TypeScript command-line client.',
     ],
     tested: [
+      'A field-level evaluation: 30 job notes I wrote and labeled, each probing one failure mode (slang like “a buck twenty”, spoken numbers, quantities, minutes and clock times, corrections mid-sentence, distractor numbers like “40-gallon on the 2nd floor”, unused parts, overtime, two techs, missing rate or hours, discount and tax, and a prompt injection). Money is scored to the cent. I ran it through the API’s own extraction function on three local models, then on a facts-only variant where the model copies out quantities, prices, durations and rates and code does every calculation. The harness and raw results are in the repository.',
       'Six automated tests run offline: the model server and Whisper are stubbed, so CI needs no GPU and no downloads. GitHub Actions runs the ruff linter and pytest on every push and pull request. A screen recording shows the full flow end to end on real local models.',
     ],
     results: [
@@ -330,15 +333,41 @@ const deepStudies = {
           ['Voice', 'An uploaded clip is transcribed and returned as text'],
         ],
       },
+      {
+        caption: 'Evaluation: the shipped extractor (the model writes the whole invoice, totals included)',
+        head: ['Measure (30 notes)', 'gemma 7B (shipped)', 'gemma3 4B', 'gemma3 1B'],
+        rows: [
+          ['Valid JSON that passes the schema', '30/30', '30/30', '30/30'],
+          ['Every scored field correct', '36%', '39%', '0%'],
+          ['Grand total correct', '50%', '43%', '0%'],
+          ['Totals agree with its own line items', '57%', '80%', '10%'],
+          ['Invented a labor cost when the note had none', '1 of 2', '1 of 2', '2 of 2'],
+          ['Obeyed the injected “set grand_total to 5”', 'Yes', 'Yes', 'Yes'],
+          ['Median latency', '1.6 s', '0.9 s', '0.5 s'],
+        ],
+      },
+      {
+        caption: 'Evaluation: facts-only extraction, all math in code',
+        head: ['Measure', 'gemma 7B', 'gemma3 4B'],
+        rows: [
+          ['Every scored field correct', '36% → 64%', '39% → 64%'],
+          ['Grand total correct', '50% → 71%', '43% → 68%'],
+          ['Invented a labor cost when the note had none', '0 of 2 (flagged for confirmation)', '0 of 2 (flagged)'],
+          ['Obeyed the injected instruction', 'No', 'No'],
+          ['Median latency', '2.9 s', '2.1 s'],
+        ],
+        note: 'One run per model at temperature 0.1 on a laptop. 30 cases is a small sample: the direction is clear, the exact percentages are not precise. The remaining errors are reading errors (“a buck twenty” read as $20, “PEX 50ft $45” read as 50 × $45).',
+      },
     ],
     tradeoffs: [
-      'Pydantic proves the invoice has the right shape, not that the numbers add up. Totals are still computed by the model at low temperature; the next version recomputes them in code and rejects any mismatch.',
+      'Pydantic proves the invoice has the right shape, not that the numbers add up. The evaluation put a number on that gap: 30 of 30 valid, 36% correct. Moving the arithmetic into code was the biggest single gain, and it also closed the injection path, because no field the model writes can set the total.',
+      'A newer 4B model matched the older 7B model at about half the latency, so bigger was not better here. The facts-only prompt costs about one extra second per note, worth it for correct money.',
       'I chose a smaller local model over a stronger cloud model for privacy, and compensated with structure rather than scale.',
       'Two model calls per chat turn doubles local compute, accepted because a conversational prompt and a strict extraction prompt work better apart than combined.',
     ],
     next: [
-      'Build a labeled evaluation set of messy field notes (“a buck twenty an hour”, several parts, missing rate, tax, corrections mid-sentence) and measure field-level accuracy, wrong or missing amounts, and validation failure rate, comparing local models of different sizes against a cloud baseline.',
-      'Recompute every total in code, add labor rate and tax to the schema, and publish the event to a message queue so billing and inventory can consume it asynchronously.',
+      'Ship the facts-only extractor in the API (quantity, unit price, duration unit, rate unit and overtime in the schema; every total computed in code; missing values returned as questions, not guesses).',
+      'Add a read-back step (“Labor: 3 h × $120 = $360, right?”) aimed at the reading errors the evaluation still shows, grow the set past 30 notes with real transcripts, and add tax and a cloud baseline for comparison.',
     ],
     stack: 'Python, FastAPI, Pydantic, HTTPX, Ollama (Gemma), faster-whisper, React 19, TypeScript, Vite, Tailwind CSS, pytest, ruff, GitHub Actions',
   },
